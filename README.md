@@ -25,8 +25,6 @@ The configuration includes targeted collection for:
 - Raw disk access
 - Clipboard activity from high-risk processes
 
-DNS and network telemetry are selective. They are limited to processes identified as higher risk in the configuration and do not record every endpoint connection or DNS query.
-
 ## Requirements
 
 - Windows 10, Windows 11, or Windows Server
