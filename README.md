@@ -38,13 +38,13 @@ Download Sysmon from the official [Microsoft Sysinternals](https://learn.microso
 Open an elevated PowerShell or Command Prompt in the repository directory:
 
 ```powershell
-.Sysmon64.exe -accepteula -i .Sysmon-Q4-2026.xml
+.Sysmon64.exe -accepteula -i .Sysmon-home-lab.xml
 ```
 
 ## Update an existing installation
 
 ```powershell
-.Sysmon64.exe -c .Sysmon-Q4-2026.xml
+.Sysmon64.exe -c .Sysmon-home-lab.xml
 ```
 
 ## Verify the active configuration
