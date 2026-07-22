@@ -7,8 +7,7 @@ A lightweight Sysmon configuration for a Windows homelab. It provides MITRE ATT&
 - **File:** `Sysmon-Q4-2026.xml`
 - **Sysmon schema:** 4.91
 - **SHA-256:** `d45d2f8cea0fd1784dac61fd0f1f7e9101a480e6f710b3b05793afe37aaba260`
-- **Intended use:** Windows homelab detection engineering, threat hunting, and XDR/SIEM telemetry enrichment
-
+- **Intended use:** Windows homelab detection engineering, threat hunting and security research
 ## Telemetry coverage
 
 The configuration includes targeted collection for:
