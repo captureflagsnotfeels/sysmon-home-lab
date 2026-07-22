@@ -1,0 +1,1018 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Sysmon schemaversion="4.91">
+  <HashAlgorithms>SHA256,IMPHASH</HashAlgorithms>
+  <CheckRevocation>True</CheckRevocation>
+  <DnsLookup>False</DnsLookup>
+  <ArchiveDirectory>Sysmon</ArchiveDirectory>
+  <EventFiltering>
+    <RuleGroup name="Mitre | Process Creation | T1059 | T1218 | T1204.002 | T1543.003 | T1047" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <Rule name="Mitre | T1218 | Windows Error Reporting Upload Noise" groupRelation="and">
+          <Image condition="is">C:\Windows\System32\wermgr.exe</Image>
+          <ParentImage condition="is">C:\Windows\System32\svchost.exe</ParentImage>
+          <CommandLine condition="contains">-upload</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1204.002 | Chromium Crash Handler Noise [1]" groupRelation="and">
+          <Image condition="end with">\chrome_crashpad_handler.exe</Image>
+          <CommandLine condition="contains">--monitor-self</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1204.002 | Chromium Crash Handler Noise [2]" groupRelation="and">
+          <Image condition="end with">\msedge_crashpad_handler.exe</Image>
+          <CommandLine condition="contains">--monitor-self</CommandLine>
+        </Rule>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | File Creation Time Change | T1070.006" groupRelation="or">
+      <FileCreateTime onmatch="exclude">
+        <Rule name="Mitre | T1070.006 | Browser Profile Timestamp Noise" groupRelation="or">
+          <TargetFilename condition="contains">\AppData\Local\Google\Chrome\User Data\</TargetFilename>
+          <TargetFilename condition="contains">\AppData\Local\Microsoft\Edge\User Data\</TargetFilename>
+          <TargetFilename condition="contains">\AppData\Local\Mozilla\Firefox\Profiles\</TargetFilename>
+        </Rule>
+      </FileCreateTime>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Image Load | T1574.001 | T1574.002 | T1055 | T1003.001 | T1218" groupRelation="or">
+      <ImageLoad onmatch="include">
+        <Rule name="Mitre | T1574.001 | T1574.002 | Module From User Writable Path" groupRelation="and">
+          <ImageLoaded condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</ImageLoaded>
+        </Rule>
+        <Rule name="Mitre | T1574.002 | Unsigned Module In Office [1]" groupRelation="and">
+          <Image condition="end with">\WINWORD.EXE</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1574.002 | Unsigned Module In Office [2]" groupRelation="and">
+          <Image condition="end with">\EXCEL.EXE</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1574.002 | Unsigned Module In Office [3]" groupRelation="and">
+          <Image condition="end with">\POWERPNT.EXE</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1574.002 | Unsigned Module In Office [4]" groupRelation="and">
+          <Image condition="end with">\OUTLOOK.EXE</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1574.002 | Unsigned Module In Office [5]" groupRelation="and">
+          <Image condition="end with">\MSACCESS.EXE</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1055 | T1003.001 | Unsigned Module In Sensitive Process [1]" groupRelation="and">
+          <Image condition="end with">\lsass.exe</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1055 | T1003.001 | Unsigned Module In Sensitive Process [2]" groupRelation="and">
+          <Image condition="end with">\winlogon.exe</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1055 | T1003.001 | Unsigned Module In Sensitive Process [3]" groupRelation="and">
+          <Image condition="end with">\services.exe</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1055 | T1003.001 | Unsigned Module In Sensitive Process [4]" groupRelation="and">
+          <Image condition="end with">\csrss.exe</Image>
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1218.011 | Rundll32 Loads Script Engine" groupRelation="and">
+          <Image condition="end with">\rundll32.exe</Image>
+          <ImageLoaded condition="contains any">\jscript.dll;\jscript9.dll;\vbscript.dll</ImageLoaded>
+        </Rule>
+        <Rule name="Mitre | T1218.010 | Regsvr32 Loads Script Engine" groupRelation="and">
+          <Image condition="end with">\regsvr32.exe</Image>
+          <ImageLoaded condition="contains any">\jscript.dll;\jscript9.dll;\vbscript.dll</ImageLoaded>
+        </Rule>
+        <Rule name="Mitre | T1218.005 | MSHTA Loads CLR" groupRelation="and">
+          <Image condition="end with">\mshta.exe</Image>
+          <ImageLoaded condition="contains any">\clr.dll;\clrjit.dll</ImageLoaded>
+        </Rule>
+        <Rule name="Mitre | T1218.004 | InstallUtil Loads CLR" groupRelation="and">
+          <Image condition="end with">\InstallUtil.exe</Image>
+          <ImageLoaded condition="contains any">\clr.dll;\clrjit.dll</ImageLoaded>
+        </Rule>
+      </ImageLoad>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Raw Disk Read | T1003.002 | T1003.003 | T1006" groupRelation="or">
+      <RawAccessRead onmatch="exclude"/>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Process Access | T1003.001 | T1055 | T1562.001" groupRelation="or">
+      <ProcessAccess onmatch="include">
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [1]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1F0FFF</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [2]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1FFFFF</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [3]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x143A</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [4]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1410</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [5]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1010</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [6]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1038</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [7]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x40</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [8]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x20</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS [9]" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x10</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [1]" groupRelation="and">
+          <SourceImage condition="end with">\procdump.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [2]" groupRelation="and">
+          <SourceImage condition="end with">\procdump64.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [3]" groupRelation="and">
+          <SourceImage condition="end with">\rundll32.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [4]" groupRelation="and">
+          <SourceImage condition="end with">\powershell.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [5]" groupRelation="and">
+          <SourceImage condition="end with">\pwsh.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [6]" groupRelation="and">
+          <SourceImage condition="end with">\python.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [7]" groupRelation="and">
+          <SourceImage condition="end with">\pythonw.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [8]" groupRelation="and">
+          <SourceImage condition="end with">\cscript.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [9]" groupRelation="and">
+          <SourceImage condition="end with">\wscript.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | Utility Access To LSASS [10]" groupRelation="and">
+          <SourceImage condition="end with">\mshta.exe</SourceImage>
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [1]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x1F0FFF</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [2]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x1FFFFF</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [3]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x143A</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [4]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x1410</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [5]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x1010</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [6]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x1038</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [7]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x40</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [8]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x20</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1055 | High Rights Access From User Writable Path [9]" groupRelation="and">
+          <SourceImage condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</SourceImage>
+          <GrantedAccess condition="is">0x10</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS | 0x1418" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1418</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS | 0x1438" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1438</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS | 0x147A" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x147A</GrantedAccess>
+        </Rule>
+        <Rule name="Mitre | T1003.001 | High Rights Access To LSASS | 0x1F3FFF" groupRelation="and">
+          <TargetImage condition="end with">\lsass.exe</TargetImage>
+          <GrantedAccess condition="is">0x1F3FFF</GrantedAccess>
+        </Rule>
+      </ProcessAccess>
+    </RuleGroup>
+    <RuleGroup name="Mitre | File Create | T1105 | T1204.002 | T1547.001 | T1543.003 | T1053.005 | T1552.001 | T1564.004" groupRelation="or">
+      <FileCreate onmatch="include">
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [1]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [2]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [3]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.sys</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [4]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [5]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.com</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [6]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.cpl</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [7]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.ocx</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [8]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.msi</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [9]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.msp</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [10]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [11]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.psm1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [12]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [13]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [14]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [15]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.vbe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [16]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [17]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.jse</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [18]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.wsf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [19]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [20]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [21]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.url</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [22]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.scf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [23]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.chm</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [24]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.jar</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [25]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.iso</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [26]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.img</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [27]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.vhd</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [28]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.vhdx</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [29]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.reg</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [30]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.inf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [31]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.sct</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [32]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.xll</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1204.002 | Payload In User Writable Path [33]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</TargetFilename>
+          <TargetFilename condition="end with">.xlam</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Startup Folder Artifact" groupRelation="and">
+          <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1053.005 | Scheduled Task Artifact" groupRelation="and">
+          <TargetFilename condition="contains">\Windows\System32\Tasks\</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1543.003 | T1547.006 | Driver Artifact" groupRelation="and">
+          <TargetFilename condition="contains any">\Windows\System32\drivers\;\Windows\SysWOW64\drivers\</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [1]" groupRelation="and">
+          <TargetFilename condition="end with">\SAM</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [2]" groupRelation="and">
+          <TargetFilename condition="end with">\SECURITY</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [3]" groupRelation="and">
+          <TargetFilename condition="end with">\SYSTEM</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [4]" groupRelation="and">
+          <TargetFilename condition="end with">\NTDS.dit</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [5]" groupRelation="and">
+          <TargetFilename condition="end with">.dmp</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [6]" groupRelation="and">
+          <TargetFilename condition="end with">.kirbi</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | T1003.002 | T1003.003 | Credential Material Artifact [7]" groupRelation="and">
+          <TargetFilename condition="end with">.kdbx</TargetFilename>
+        </Rule>
+      </FileCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Registry | T1021.001 | T1053.005 | T1543.003 | T1546 | T1547 | T1562.001 | T1574.001" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <Rule name="Mitre | T1547.001 | Run Keys" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\Run</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Startup Approved" groupRelation="and">
+          <TargetObject condition="contains">\Explorer\StartupApproved\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1543.003 | T1547.006 | Services And Drivers" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Services\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.012 | Image File Execution Options" groupRelation="and">
+          <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.012 | Silent Process Exit" groupRelation="and">
+          <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\SilentProcessExit\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.015 | COM Hijacking" groupRelation="and">
+          <TargetObject condition="contains any">\Software\Classes\CLSID\;\InprocServer32\;\LocalServer32\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.002 | T1547.005 | LSA And Security Providers" groupRelation="and">
+          <TargetObject condition="contains any">\Control\Lsa\;\Control\SecurityProviders\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | PowerShell Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Policies\Microsoft\Windows\PowerShell\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1053.005 | Task Cache" groupRelation="and">
+          <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Winlogon" groupRelation="and">
+          <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Winlogon\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.010 | AppInit DLLs" groupRelation="and">
+          <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_DLLs</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.009 | AppCert DLLs" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\Session Manager\AppCertDlls</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.014 | Active Setup" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Active Setup\Installed Components\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | UAC Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\Policies\System\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1021.001 | RDP Configuration" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\Terminal Server\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Office Add Ins" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Office\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Forced Browser Extensions" groupRelation="and">
+          <TargetObject condition="contains any">\Software\Policies\Google\Chrome\ExtensionInstallForcelist;\Software\Policies\Microsoft\Edge\ExtensionInstallForcelist</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.015 | User And Machine Classes COM Hijacking" groupRelation="and">
+          <TargetObject condition="contains any">\Software\Classes\CLSID\;\Software\Classes\Wow6432Node\CLSID\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.015 | Shell Extensions" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1546.012 | Explorer Command Store" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\Explorer\CommandStore\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1574.001 | Known DLLs" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\Session Manager\KnownDLLs</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1547.001 | Boot Execute" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\Session Manager\BootExecute</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Microsoft Defender Exclusions" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows Defender\Exclusions\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Microsoft Defender Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Policies\Microsoft\Windows Defender\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Attack Surface Reduction Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Policies\Microsoft\Windows Defender\Windows Defender Exploit Guard\ASR\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Windows Defender Exploit Guard" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows Defender\Windows Defender Exploit Guard\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | SmartScreen Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Policies\Microsoft\Windows\System\EnableSmartScreen</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Windows Defender SmartScreen" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\Explorer\SmartScreenEnabled</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | LSA Protection" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\Lsa\RunAsPPL</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Credential Guard" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\DeviceGuard\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | WDAC Policy Registry" groupRelation="and">
+          <TargetObject condition="contains">\System\CurrentControlSet\Control\CI\Policy\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Code Integrity Policy" groupRelation="and">
+          <TargetObject condition="contains">\Software\Policies\Microsoft\Windows\DeviceGuard\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | AMSI Provider Registration" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\AMSI\Providers\</TargetObject>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | ETW Provider Registration" groupRelation="and">
+          <TargetObject condition="contains">\Software\Microsoft\Windows\CurrentVersion\WINEVT\Publishers\</TargetObject>
+        </Rule>
+      </RegistryEvent>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Alternate Data Stream | T1564.004" groupRelation="or">
+      <FileCreateStreamHash onmatch="exclude">
+        <Rule name="Mitre | T1564.004 | Chromium Cache Noise" groupRelation="or">
+          <TargetFilename condition="contains">\AppData\Local\Google\Chrome\User Data\</TargetFilename>
+          <TargetFilename condition="contains">\AppData\Local\Microsoft\Edge\User Data\</TargetFilename>
+        </Rule>
+      </FileCreateStreamHash>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Named Pipe | T1021.002 | T1055 | T1090" groupRelation="or">
+      <PipeEvent onmatch="include">
+        <Rule name="Mitre | T1021.002 | Administrative And Remote Service Pipe" groupRelation="and">
+          <PipeName condition="contains any">\PSEXESVC;\paexec;\remcom;\csexec;\winreg;\atsvc;\svcctl;\epmapper;\lsarpc;\samr;\netlogon;\wkssvc;\browser;\spoolss;\srvsvc;\eventlog</PipeName>
+        </Rule>
+        <Rule name="Mitre | T1090 | T1055 | Post Exploitation Pipe" groupRelation="and">
+          <PipeName condition="contains any">\msagent_;\postex_;\status_;\mojo.;\gruntsvc;\PoshC2;\Covenant;\sliver;\havoc;\metasploit;\meterpreter</PipeName>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [1]" groupRelation="and">
+          <Image condition="end with">\powershell.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [2]" groupRelation="and">
+          <Image condition="end with">\pwsh.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [3]" groupRelation="and">
+          <Image condition="end with">\cmd.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [4]" groupRelation="and">
+          <Image condition="end with">\rundll32.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [5]" groupRelation="and">
+          <Image condition="end with">\regsvr32.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [6]" groupRelation="and">
+          <Image condition="end with">\mshta.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [7]" groupRelation="and">
+          <Image condition="end with">\cscript.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [8]" groupRelation="and">
+          <Image condition="end with">\wscript.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [9]" groupRelation="and">
+          <Image condition="end with">\python.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Script And Proxy Binary Pipe [10]" groupRelation="and">
+          <Image condition="end with">\psexec.exe</Image>
+        </Rule>
+      </PipeEvent>
+    </RuleGroup>
+    <RuleGroup name="Mitre | File Delete Archive | T1070.004" groupRelation="or">
+      <FileDelete onmatch="include">
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [1]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [2]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [3]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.sys</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [4]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [5]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.com</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [6]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.cpl</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [7]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.ocx</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [8]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [9]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.psm1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [10]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [11]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [12]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [13]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vbe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [14]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [15]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.jse</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [16]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.wsf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [17]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [18]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [19]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.reg</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload From High Risk Path [20]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.sct</TargetFilename>
+        </Rule>
+      </FileDelete>
+    </RuleGroup>
+    <RuleGroup name="Mitre | File Delete Detection | T1070.004" groupRelation="or">
+      <FileDeleteDetected onmatch="include">
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [1]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.exe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [2]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.dll</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [3]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.sys</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [4]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.scr</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [5]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.com</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [6]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.cpl</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [7]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.ocx</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [8]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.msi</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [9]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.msp</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [10]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.ps1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [11]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.psm1</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [12]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.bat</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [13]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.cmd</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [14]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vbs</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [15]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vbe</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [16]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.js</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [17]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.jse</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [18]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.wsf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [19]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.hta</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [20]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.lnk</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [21]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.url</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [22]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.scf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [23]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.chm</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [24]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.jar</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [25]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.iso</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [26]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.img</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [27]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vhd</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [28]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.vhdx</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [29]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.reg</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [30]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.inf</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [31]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.sct</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [32]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.xll</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [33]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.xlam</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [34]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.dmp</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | Deleted Payload Artifact [35]" groupRelation="and">
+          <TargetFilename condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\;\Start Menu\Programs\Startup\</TargetFilename>
+          <TargetFilename condition="end with">.kirbi</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1070.004 | T1053.005 | T1547.001 | Deleted Persistence Artifact" groupRelation="and">
+          <TargetFilename condition="contains any">\Start Menu\Programs\Startup\;\Windows\System32\Tasks\;\Windows\System32\drivers\</TargetFilename>
+        </Rule>
+      </FileDeleteDetected>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Executable File Detection | T1105 | T1204.002 | T1574.002" groupRelation="or">
+      <FileExecutableDetected onmatch="exclude">
+        <Rule name="Mitre | T1105 | Windows Servicing Noise" groupRelation="and">
+          <Image condition="is">C:\Windows\System32\TiWorker.exe</Image>
+          <TargetFilename condition="begin with">C:\Windows\WinSxS\</TargetFilename>
+        </Rule>
+      </FileExecutableDetected>
+    </RuleGroup>
+    <RuleGroup name="Mitre | WMI And CIM Activity | T1047 | T1546.003" groupRelation="or">
+      <WmiEvent onmatch="include">
+        <Rule name="Mitre | T1546.003 | WMI Permanent Event Filter" groupRelation="and">
+          <Operation condition="contains">EventFilter</Operation>
+        </Rule>
+        <Rule name="Mitre | T1047 | WMI Command Consumer" groupRelation="and">
+          <Operation condition="contains">CommandLineEventConsumer</Operation>
+        </Rule>
+        <Rule name="Mitre | T1546.003 | WMI Script Consumer" groupRelation="and">
+          <Operation condition="contains">ActiveScriptEventConsumer</Operation>
+        </Rule>
+      </WmiEvent>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Process Creation | Recovery Inhibition | T1490" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Rule name="Mitre | T1490 | Shadow Copy Deletion">
+          <CommandLine condition="contains any">vssadmin delete shadows;wmic shadowcopy delete</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1490 | Backup Deletion">
+          <CommandLine condition="contains any">wbadmin delete;wbadmin catalog</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1490 | Recovery Disabled">
+          <CommandLine condition="contains">recoveryenabled no</CommandLine>
+        </Rule>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Process Injection | T1055" groupRelation="or">
+      <CreateRemoteThread onmatch="include"/>
+      <ProcessTampering onmatch="include"/>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Driver Load | T1547.006 | T1068" groupRelation="or">
+      <DriverLoad onmatch="include">
+        <Rule name="Mitre | T1547.006 | Unsigned Driver Load">
+          <Signed condition="is">false</Signed>
+        </Rule>
+        <Rule name="Mitre | T1547.006 | Invalid Driver Signature" groupRelation="and">
+          <SignatureStatus condition="is not">Valid</SignatureStatus>
+        </Rule>
+        <Rule name="Mitre | T1547.006 | Driver Loaded From User Writable Path" groupRelation="and">
+          <ImageLoaded condition="contains any">\AppData\;\Users\Public\;\Downloads\;\Windows\Temp\;\ProgramData\</ImageLoaded>
+        </Rule>
+      </DriverLoad>
+    </RuleGroup>
+    <RuleGroup name="Mitre | File Create | Cloud Credential Artifacts | T1552.001" groupRelation="or">
+      <FileCreate onmatch="include">
+        <Rule name="Mitre | T1552.001 | Azure CLI Credential Artifact">
+          <TargetFilename condition="contains">\.azure\</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | AWS Credential Artifact">
+          <TargetFilename condition="contains">\.aws\</TargetFilename>
+        </Rule>
+        <Rule name="Mitre | T1552.001 | Kubernetes Credential Artifact">
+          <TargetFilename condition="contains">\.kube\</TargetFilename>
+        </Rule>
+      </FileCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Process Creation | LOLBAS And Native Utility Abuse | T1047 | T1059 | T1105 | T1127 | T1197 | T1218 | T1490 | T1548.002 | T1562.001" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Rule name="Mitre | T1105 | Desktopimgdownldr" groupRelation="and">
+          <Image condition="end with">\desktopimgdownldr.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1564.004 | Expand" groupRelation="and">
+          <Image condition="end with">\expand.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1564.004 | Extrac32" groupRelation="and">
+          <Image condition="end with">\extrac32.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | Finger" groupRelation="and">
+          <Image condition="end with">\finger.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1202 | FTP" groupRelation="and">
+          <Image condition="end with">\ftp.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1564.004 | Makecab" groupRelation="and">
+          <Image condition="end with">\makecab.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1003 | T1187 | Rpcping" groupRelation="and">
+          <Image condition="end with">\rpcping.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1202 | SSH" groupRelation="and">
+          <Image condition="end with">\ssh.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1564.004 | Tar" groupRelation="and">
+          <Image condition="end with">\tar.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1003.003 | T1202 | Diskshadow" groupRelation="and">
+          <Image condition="end with">\diskshadow.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1003.003 | T1105 | T1564.004 | Esentutl" groupRelation="and">
+          <Image condition="end with">\esentutl.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218.009 | Regasm" groupRelation="and">
+          <Image condition="end with">\regasm.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218.009 | Regsvcs" groupRelation="and">
+          <Image condition="end with">\regsvcs.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1055 | Mavinject" groupRelation="and">
+          <Image condition="end with">\mavinject.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218.003 | CMSTP" groupRelation="and">
+          <Image condition="end with">\cmstp.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218.008 | Odbcconf" groupRelation="and">
+          <Image condition="end with">\odbcconf.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218.004 | InstallUtil" groupRelation="and">
+          <Image condition="end with">\InstallUtil.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1127.001 | MSBuild" groupRelation="and">
+          <Image condition="end with">\MSBuild.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1105 | T1140 | Certutil Suspicious Usage" groupRelation="and">
+          <Image condition="end with">\certutil.exe</Image>
+          <CommandLine condition="contains any">-urlcache;-decode;-encode</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1197 | Bitsadmin Suspicious Usage" groupRelation="and">
+          <Image condition="end with">\bitsadmin.exe</Image>
+          <CommandLine condition="contains any">/transfer;/download;/setnotifycmdline</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218.010 | Regsvr32 Remote Script Execution" groupRelation="and">
+          <Image condition="end with">\regsvr32.exe</Image>
+          <CommandLine condition="contains any">scrobj.dll;/i:http;/i:https</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218.007 | Msiexec Remote Installation" groupRelation="and">
+          <Image condition="end with">\msiexec.exe</Image>
+          <CommandLine condition="contains any">http://;https://</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1047 | WMIC Process Creation" groupRelation="and">
+          <Image condition="end with">\wmic.exe</Image>
+          <CommandLine condition="contains any">process call create</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218.005 | MSHTA Remote Execution" groupRelation="and">
+          <Image condition="end with">\mshta.exe</Image>
+          <CommandLine condition="contains any">http://;https://;javascript:;vbscript:</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | Forfiles Indirect Command Execution" groupRelation="and">
+          <Image condition="end with">\forfiles.exe</Image>
+          <CommandLine condition="contains any">/c;/C</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | IE4UInit Proxy Execution" groupRelation="and">
+          <Image condition="end with">\ie4uinit.exe</Image>
+          <CommandLine condition="contains any">-BaseSettings;-ClearIconCache</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | SyncAppvPublishingServer Script Execution" groupRelation="and">
+          <Image condition="end with">\SyncAppvPublishingServer.exe</Image>
+          <CommandLine condition="contains any">powershell;pwsh;cmd.exe</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | PCWRun Proxy Execution" groupRelation="and">
+          <Image condition="end with">\pcwrun.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1218 | Control Panel Item Execution" groupRelation="and">
+          <Image condition="end with">\control.exe</Image>
+          <CommandLine condition="contains any">.cpl;\</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | ODBC Administrator Proxy Execution" groupRelation="and">
+          <Image condition="end with">\odbcad32.exe</Image>
+          <CommandLine condition="contains any">/a;REGSVR</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1218 | MSDT Suspicious Invocation" groupRelation="and">
+          <Image condition="end with">\msdt.exe</Image>
+          <CommandLine condition="contains any">PCWDiagnostic;IT_BrowseForFile;ms-msdt:</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Netsh Firewall Or Helper Modification" groupRelation="and">
+          <Image condition="end with">\netsh.exe</Image>
+          <CommandLine condition="contains any">advfirewall;firewall;add helper;portproxy</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1543.003 | Service Creation Or Modification" groupRelation="and">
+          <Image condition="end with">\sc.exe</Image>
+          <CommandLine condition="contains any"> create ; config ; failure ; binPath=</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1053.005 | Scheduled Task Creation Or Change" groupRelation="and">
+          <Image condition="end with">\schtasks.exe</Image>
+          <CommandLine condition="contains any">/create;/change;/run</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1070.001 | Windows Event Log Clearing" groupRelation="and">
+          <Image condition="end with">\wevtutil.exe</Image>
+          <CommandLine condition="contains any"> cl ;clear-log</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1490 | File System Recovery Inhibition" groupRelation="and">
+          <Image condition="end with">\fsutil.exe</Image>
+          <CommandLine condition="contains any">usn deletejournal;behavior set DisableLastAccess</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1562.001 | Filter Driver Control" groupRelation="and">
+          <Image condition="end with">\fltmc.exe</Image>
+          <CommandLine condition="contains any">unload;detach</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1087 | Domain Discovery With NLTest" groupRelation="and">
+          <Image condition="end with">\nltest.exe</Image>
+          <CommandLine condition="contains any">/dclist:;/domain_trusts;/dsgetdc:</CommandLine>
+        </Rule>
+        <Rule name="Mitre | T1087.002 | Active Directory Discovery With DSQuery" groupRelation="and">
+          <Image condition="end with">\dsquery.exe</Image>
+          <CommandLine condition="contains any"> user ; computer ; group ; server </CommandLine>
+        </Rule>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Process Creation | Suspicious Parent Child Execution | T1059 | T1204.002 | T1218" groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Rule name="Mitre | T1204.002 | Office Spawns Script Or Proxy Binary" groupRelation="and">
+          <ParentImage condition="contains any">\WINWORD.EXE;\EXCEL.EXE;\POWERPNT.EXE;\OUTLOOK.EXE</ParentImage>
+          <Image condition="contains any">\powershell.exe;\pwsh.exe;\cmd.exe;\mshta.exe;\wscript.exe;\cscript.exe;\rundll32.exe;\regsvr32.exe</Image>
+        </Rule>
+        <Rule name="Mitre | T1059 | Browser Spawns Script Engine" groupRelation="and">
+          <ParentImage condition="contains any">\chrome.exe;\msedge.exe;\firefox.exe</ParentImage>
+          <Image condition="contains any">\powershell.exe;\pwsh.exe;\cmd.exe;\mshta.exe</Image>
+        </Rule>
+      </ProcessCreate>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Network Connection | T1071 | T1105 | T1218" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Rule name="Mitre | T1071 | T1105 | T1218 | High Risk Process Network Activity" groupRelation="and">
+          <Image condition="contains any">\powershell.exe;\pwsh.exe;\cmd.exe;\mshta.exe;\rundll32.exe;\regsvr32.exe;\cscript.exe;\wscript.exe;\installutil.exe;\regasm.exe;\regsvcs.exe;\msbuild.exe;\certutil.exe;\curl.exe;\bitsadmin.exe;\ssh.exe;\python.exe;\pythonw.exe;\java.exe;\wmic.exe;\msiexec.exe;\desktopimgdownldr.exe;\finger.exe;\ftp.exe;\rpcping.exe;\forfiles.exe;\syncappvpublishingserver.exe</Image>
+        </Rule>
+      </NetworkConnect>
+    </RuleGroup>
+    <RuleGroup name="Mitre | DNS Query | T1071.004 | T1105 | T1218" groupRelation="or">
+      <DnsQuery onmatch="include">
+        <Rule name="Mitre | T1071.004 | T1105 | T1218 | High Risk Process DNS Activity" groupRelation="and">
+          <Image condition="contains any">\powershell.exe;\pwsh.exe;\cmd.exe;\mshta.exe;\rundll32.exe;\regsvr32.exe;\cscript.exe;\wscript.exe;\installutil.exe;\regasm.exe;\regsvcs.exe;\msbuild.exe;\certutil.exe;\curl.exe;\bitsadmin.exe;\ssh.exe;\python.exe;\pythonw.exe;\java.exe;\wmic.exe;\msiexec.exe;\desktopimgdownldr.exe;\finger.exe;\ftp.exe;\rpcping.exe;\forfiles.exe;\syncappvpublishingserver.exe</Image>
+        </Rule>
+      </DnsQuery>
+    </RuleGroup>
+    <RuleGroup name="Mitre | Clipboard Change | T1056 | T1115" groupRelation="or">
+      <ClipboardChange onmatch="include">
+        <Rule name="Mitre | T1115 | Clipboard Access By High Risk Process" groupRelation="and">
+          <Image condition="contains any">\powershell.exe;\pwsh.exe;\cmd.exe;\mshta.exe;\cscript.exe;\wscript.exe;\python.exe;\pythonw.exe;\rundll32.exe;\regsvr32.exe</Image>
+        </Rule>
+      </ClipboardChange>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>
