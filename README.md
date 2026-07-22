@@ -1,6 +1,6 @@
 # Sysmon Home Lab
 
-A lightweight Sysmon configuration for a Windows homelab. It provides MITRE ATT&CK-aligned telemetry for suspicious process execution, LOLBAS and native utility abuse, high-risk network and DNS activity, persistence, credential access, process injection, file activity, and defense evasion.
+A lightweight Sysmon configuration for a Windows homelab. It provides MITRE ATT&CK aligned telemetry for suspicious process execution, LOLBAS and native utility abuse, high risk network and DNS activity, persistence, credential access, process injection, file activity, and defense evasion.
 
 ## Configuration
 
